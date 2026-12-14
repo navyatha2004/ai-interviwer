@@ -261,7 +261,8 @@ def render_login():
             else:
                 if account_email:
                     _enter_interview(account_email)
-                st.error("The email or password is incorrect.")
+                else:
+                    st.error("The email or password is incorrect.")
         if st.button("Create an account", use_container_width=True):
             _open_view("signup")
         if st.button("Try Demo", use_container_width=True):

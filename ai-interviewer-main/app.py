@@ -492,7 +492,7 @@ def show_video_screen():
     st.title(f"Your interview, {st.session_state.name}")
     st.write(
         "Allow your microphone when your browser asks. "
-        "The interviewer will greet you and ask 2 short questions, one at a time. "
+        "The interviewer will greet you and ask 3 short questions, one at a time. "
         "Speak your answer, then wait for the next question. "
         "The interview lasts about two minutes and ends by itself after at most 3 minutes."
     )

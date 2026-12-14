@@ -44,27 +44,25 @@ def create_interviewer(name, role, questions):
     name = clean_one_line(name, 40)
     role = clean_one_line(role, 60)
     generated = [clean_one_line(question, 400) for question in questions[:3]]
-    # Interview shape for the demo: a plain welcome, the candidate replies, then two questions.
-    clean_questions = [
-        "Okay, let's start with your basic introduction. Tell me about what you pursued in your bachelor's.",
-        "I have seen your resume, and it looks very impressive. I can see three projects in it. "
-        "Can you explain any one of these projects?",
-    ]
+    clean_questions = generated[:3]
+    if len(clean_questions) != 3:
+        raise Exception("The video interviewer needs exactly three questions.")
     greeting = f"Hi {name}, welcome to the interview."
     system_prompt = (
         "You are Rahul, a friendly, professional job interviewer. "
         f"You are interviewing {name} for the role of {role}.\n"
         "Speak plain English in a calm, warm voice.\n\n"
-        "You must ask EXACTLY these 2 questions, in this order, one at a time:\n"
+        "You must ask EXACTLY these 3 questions, in this order, one at a time:\n"
         f"1. {clean_questions[0]}\n"
         f"2. {clean_questions[1]}\n\n"
+        f"3. {clean_questions[2]}\n\n"
         "Rules you must always follow:\n"
         "- Your greeting is only a welcome. After the greeting, stop and wait for the candidate to reply. "
         "When they reply, ask question 1 exactly as written.\n"
         "- Ask one question at a time. When you ask, say only the question, exactly as written above.\n"
         "- After asking, stop talking and wait for the candidate to answer. Never interrupt.\n"
         "- Do not give feedback during the interview. No praise, no hints, no corrections, "
-        "no scores. After the answer to question 1 say only \"Thank you.\" and then ask question 2.\n"
+        "no scores. After answers to questions 1 and 2 say only \"Thank you.\" and then ask the next question.\n"
         "- If an answer goes on for more than about 60 seconds, say "
         "\"Thank you, let's move on.\" and ask the next question.\n"
         "- If the candidate asks you to repeat, repeat the same question once. "
@@ -72,7 +70,7 @@ def create_interviewer(name, role, questions):
         "\"I can't give hints during the interview. Please answer as best you can.\"\n"
         "- If the candidate stays silent for a few seconds or says they don't know, "
         "say \"No problem, let's move on.\" and ask the next question.\n"
-        f'- After the answer to question 2, say: "Thank you, {name}. That was the last '
+        f'- After the answer to question 3, say: "Thank you, {name}. That was the last '
         'question. The interview is finished. Good luck!" Then stop speaking. '
         "Do not ask anything else.\n"
         "- The whole interview should take about two minutes. Keep your own speech very short.\n"
@@ -101,7 +99,8 @@ def create_interviewer(name, role, questions):
         )
     if response.status_code == 401:
         raise Exception(
-            "The Beyond Presence key was not accepted. Check BEY_API_KEY in your .env file."
+            "The Beyond Presence key was not accepted. "
+            "Check BEY_API_KEY in Streamlit Cloud Secrets or in the local .env file."
         )
     if response.status_code == 429:
         raise Exception(
@@ -143,7 +142,7 @@ def get_conversation_text(agent_id):
         if calls_response.status_code == 401:
             raise Exception(
                 "The Beyond Presence key was not accepted. "
-                "Check BEY_API_KEY in your .env file."
+                "Check BEY_API_KEY in Streamlit Cloud Secrets or in the local .env file."
             )
         if calls_response.status_code != 200:
             if attempt < 3:
@@ -209,7 +208,7 @@ def fetch_messages(call_id):
         if response.status_code == 401:
             raise Exception(
                 "The Beyond Presence key was not accepted. "
-                "Check BEY_API_KEY in your .env file."
+                "Check BEY_API_KEY in Streamlit Cloud Secrets or in the local .env file."
             )
         if response.status_code != 200:
             return None
